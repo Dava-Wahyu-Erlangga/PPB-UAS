@@ -11,6 +11,7 @@ import 'transaction_history_page.dart';
 class RedeemSuccessPage extends StatefulWidget {
   final String redeemItem;
   final int redeemPoints;
+  final String? method;
   final String? eWallet;
   final String? shopeeAccount;
   final String? electricityNumber;
@@ -19,6 +20,7 @@ class RedeemSuccessPage extends StatefulWidget {
     super.key,
     required this.redeemItem,
     required this.redeemPoints,
+    this.method,
     this.eWallet,
     this.shopeeAccount,
     this.electricityNumber,
@@ -38,13 +40,20 @@ class _RedeemSuccessPageState extends State<RedeemSuccessPage> {
 
   void _recordTransaction() {
     String details = '';
-    if (widget.eWallet != null && widget.eWallet!.isNotEmpty) {
-      details = 'E-Wallet: ${widget.eWallet}';
-    } else if (widget.shopeeAccount != null && widget.shopeeAccount!.isNotEmpty) {
-      details = 'Shopee: ${widget.shopeeAccount}';
-    } else if (widget.electricityNumber != null && widget.electricityNumber!.isNotEmpty) {
-      details = 'PLN: ${widget.electricityNumber}';
+    final parts = <String>[];
+    if (widget.method != null && widget.method!.isNotEmpty) {
+      parts.add('Method: ${widget.method}');
     }
+    if (widget.eWallet != null && widget.eWallet!.isNotEmpty) {
+      parts.add('E-Wallet: ${widget.eWallet}');
+    }
+    if (widget.shopeeAccount != null && widget.shopeeAccount!.isNotEmpty) {
+      parts.add('Shopee: ${widget.shopeeAccount}');
+    }
+    if (widget.electricityNumber != null && widget.electricityNumber!.isNotEmpty) {
+      parts.add('PLN: ${widget.electricityNumber}');
+    }
+    details = parts.join(' | ');
 
     final transaction = TransactionHistory(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
@@ -57,6 +66,7 @@ class _RedeemSuccessPageState extends State<RedeemSuccessPage> {
       details: details,
     );
 
+    // Add transaction to history
     TransactionHistoryService.addTransaction(transaction);
   }
 
@@ -91,13 +101,23 @@ class _RedeemSuccessPageState extends State<RedeemSuccessPage> {
         ),
         actions: [
           Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Row(
-              children: [
-                const Icon(Icons.monetization_on_outlined, color: Colors.black),
-                const SizedBox(width: 4),
-                Text('${CoinsService.getTotalCoins()}', style: const TextStyle(color: Colors.black)),
-              ],
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFF2CC),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.monetization_on, color: Colors.amber),
+                  const SizedBox(width: 8),
+                  Text(
+                    '${CoinsService.getTotalCoins()}',
+                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                  ),
+                ],
+              ),
             ),
           )
         ],
@@ -138,6 +158,16 @@ class _RedeemSuccessPageState extends State<RedeemSuccessPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  if (widget.method != null && widget.method!.isNotEmpty) ...[
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text('Method', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                        Text(widget.method!, style: const TextStyle(fontSize: 16)),
+                      ],
+                    ),
+                    const Divider(),
+                  ],
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [

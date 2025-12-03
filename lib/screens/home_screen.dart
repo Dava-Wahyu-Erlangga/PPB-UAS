@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../widgets/article_card.dart';
 import '../widgets/feature_button.dart';
 import '../widgets/bottom_nav_bar.dart';
 import '../services/coins_service.dart';
 import 'waste_detail_screen.dart'; 
 import 'waste_detail_screen2.dart'; 
-import 'setor_sampah.dart';  // Import SetorSampahScreen
-import 'guide_information_page.dart';  // Import GuideInformationPage
-import 'reedem_points_page.dart';  // Import RedeemPointsPage
-import 'transaction_history_page.dart';  // Import TransactionHistoryPage
+import 'setor_sampah.dart';  
+import 'guide_information_page.dart';  
+import 'reedem_points_page.dart';  
+import 'transaction_history_page.dart';  
+import 'profile_page.dart'; 
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -19,26 +21,49 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int totalCoins = 0;
+  String username = '';
+  String phone = '';
+  String address = '';
 
   @override
   void initState() {
     super.initState();
     _loadCoins();
+    _loadUserData();
   }
 
   void _loadCoins() {
-    // Baca dari shared preferences atau state management
-    // Untuk sekarang, nilai diambil dari variable global atau service
     setState(() {
       totalCoins = CoinsService.getTotalCoins();
+    });
+  }
+
+  Future<void> _loadUserData() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    setState(() {
+      username = prefs.getString('username') ?? 'User';
+      phone = prefs.getString('phone') ?? '';
+      address = prefs.getString('address') ?? '';
     });
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // Refresh coins setiap kali kembali ke halaman ini
     _loadCoins();
+  }
+
+  void _navigateToProfile() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => ProfilePage(
+          username: username,
+          phone: phone,
+          address: address,
+        ),
+      ),
+    );
   }
 
   @override
@@ -52,28 +77,30 @@ class _HomeScreenState extends State<HomeScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Header with name and coins
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'HI',
-                          style: TextStyle(
-                            fontSize: 32,
-                            fontWeight: FontWeight.bold,
+                    GestureDetector(
+                      onTap: _navigateToProfile,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'HI',
+                            style: TextStyle(
+                              fontSize: 32,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
-                        ),
-                        const Text(
-                          'Johanes',
-                          style: TextStyle(
-                            fontSize: 32,
-                            fontWeight: FontWeight.w400,
+                          Text(
+                            username,
+                            style: const TextStyle(
+                              fontSize: 32,
+                              fontWeight: FontWeight.w400,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -99,8 +126,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 
                 const SizedBox(height: 24),
-                
-                // Articles section
+
                 const Text(
                   'More Article...',
                   style: TextStyle(
@@ -111,7 +137,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 
                 const SizedBox(height: 12),
                 
-                // Article cards
                 Row(
                   children: [
                     Expanded(
@@ -120,7 +145,6 @@ class _HomeScreenState extends State<HomeScreen> {
                         title: 'Sampah',
                         subtitle: 'Kini Kian Merajalela!',
                         onTap: () {
-                          // Navigate ke WasteDetailScreen saat artikel di-tap
                           Navigator.push(
                             context,
                             MaterialPageRoute(
@@ -148,10 +172,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ],
                 ),
-                
+
                 const SizedBox(height: 24),
-                
-                // Main features
+
                 const Text(
                   'Main Fitur',
                   style: TextStyle(
@@ -159,10 +182,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     fontWeight: FontWeight.w500,
                   ),
                 ),
-                
+
                 const SizedBox(height: 12),
-                
-                // Feature buttons
+
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
@@ -170,7 +192,6 @@ class _HomeScreenState extends State<HomeScreen> {
                       icon: Icons.delete_outline,
                       backgroundColor: const Color(0xFFFFF2CC),
                       onTap: () {
-                        // Navigate ke SetorSampahScreen saat delete_outline di-tap
                         Navigator.push(
                           context,
                           MaterialPageRoute(
@@ -183,7 +204,6 @@ class _HomeScreenState extends State<HomeScreen> {
                       icon: Icons.attach_money,
                       backgroundColor: const Color(0xFFFFF2CC),
                       onTap: () {
-                        // Navigate ke RedeemPointsPage saat attach_money di-tap
                         Navigator.push(
                           context,
                           MaterialPageRoute(
@@ -196,7 +216,6 @@ class _HomeScreenState extends State<HomeScreen> {
                       icon: Icons.history,
                       backgroundColor: const Color(0xFFFFF2CC),
                       onTap: () {
-                        // Navigate ke TransactionHistoryPage
                         Navigator.push(
                           context,
                           MaterialPageRoute(
@@ -209,7 +228,6 @@ class _HomeScreenState extends State<HomeScreen> {
                       icon: Icons.help_outline,
                       backgroundColor: const Color(0xFFFFF2CC),
                       onTap: () {
-                        // Navigate ke GuideInformationPage saat help_outline di-tap
                         Navigator.push(
                           context,
                           MaterialPageRoute(
@@ -220,10 +238,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ],
                 ),
-                
+
                 const SizedBox(height: 24),
-                
-                // Trash to Cash section
+
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -231,30 +248,30 @@ class _HomeScreenState extends State<HomeScreen> {
                       flex: 3,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
+                        children: const [
+                          Text(
                             'Trash',
                             style: TextStyle(
                               fontSize: 36,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
-                          const Text(
+                          Text(
                             'To',
                             style: TextStyle(
                               fontSize: 36,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
-                          const Text(
+                          Text(
                             'Cash',
                             style: TextStyle(
                               fontSize: 36,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
-                          const SizedBox(height: 16),
-                          const Text(
+                          SizedBox(height: 16),
+                          Text(
                             'Make Money From Trash',
                             style: TextStyle(
                               fontSize: 18,
@@ -278,6 +295,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
       ),
+
       bottomNavigationBar: BottomNavBar(
         selectedIndex: 0,
         onHomePressed: () {},

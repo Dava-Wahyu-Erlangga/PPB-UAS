@@ -67,4 +67,19 @@ class TransactionHistory {
   String get fullDateTime {
     return '${timestamp.day}/${timestamp.month}/${timestamp.year} ${timestamp.hour.toString().padLeft(2, '0')}:${timestamp.minute.toString().padLeft(2, '0')}';
   }
+
+  // Total points for this transaction. Redeem is negative (spent), others are positive (earned).
+  int get totalPoints {
+    if (transactionType == 'redeem') {
+      return -coinsSpent;
+    }
+    return rewardReceived;
+  }
+
+  // Formatted label with sign, e.g. '+10 Points' or '-150 Points'
+  String get totalPointsLabel {
+    final pts = totalPoints;
+    final sign = pts > 0 ? '+' : '';
+    return '$sign$pts Points';
+  }
 }

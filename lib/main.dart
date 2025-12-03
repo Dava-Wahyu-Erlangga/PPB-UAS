@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:trash2cash/screens/login.dart';
+import 'package:trash2cash/screens/logo.dart';
 import 'screens/home_screen.dart';
 
 void main() {
@@ -22,7 +24,7 @@ class MyApp extends StatelessWidget {
         textTheme: GoogleFonts.poppinsTextTheme(),
         useMaterial3: true,
       ),
-      home: const HomeScreen(),
+      home: LogoPage(),
     );
   }
 }

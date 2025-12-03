@@ -37,6 +37,10 @@ dependencies:
   google_fonts: ^5.0.0
   image_picker: ^1.2.1
   google_maps_flutter: ^2.14.0
+  sqflite: ^2.2.8+4
+  path: ^1.8.4
+  sqflite_common_ffi: ^2.2.1
+  shared_preferences: ^2.5.3
 
 dev_dependencies:
   flutter_test:
@@ -70,7 +74,8 @@ flutter:
     - images/Frame 2.png
     - images/maps.jpeg
     - images/qr.jpg
-  #   - images/a_dot_ham.jpeg
+    - images/loginregist.png
+    - images/TRASH 1.png
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

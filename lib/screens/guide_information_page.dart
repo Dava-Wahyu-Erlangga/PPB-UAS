@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:trash2cash/widgets/bottom_nav_bar.dart';
+import '../models/trash_points.dart';
 import 'home_screen.dart';
 import 'setor_sampah.dart';
 import 'reedem_points_page.dart';
@@ -33,22 +34,15 @@ class GuideInformationPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Trash Value Section
+            // Trash Value Section (nilai per kg)
             _buildGuideSection(
               title: 'Nilai Sampah Per Kilogram',
               icon: Icons.recycling,
-              description: 'Tabel nilai poin untuk setiap jenis sampah',
+              description: 'Tabel nilai poin untuk setiap jenis sampah (per kg)',
               isTrashValue: true,
-              trashItems: [
-                ('Paper', '25 point'),
-                ('Bottle', '15 point'),
-                ('Trash', '20 point'),
-                ('Cardboard', '10 point'),
-                ('Glass', '13 point'),
-                ('Aluminum', '17 point'),
-                ('Plastic Film', '5 point'),
-                ('Plastic', '5 point'),
-              ],
+              trashItems: TrashPoints.getAvailableTypes()
+                  .map((e) => (e.value, '${TrashPoints.pointsPerKgForKey(e.key)} point'))
+                  .toList(),
             ),
             const SizedBox(height: 24),
 

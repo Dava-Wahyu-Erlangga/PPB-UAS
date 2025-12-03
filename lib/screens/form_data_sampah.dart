@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'direct_delivery_page.dart';
 import 'pickup_by_staff_page.dart';
+import '../models/trash_points.dart';
 
 class DataFormPage extends StatefulWidget {
   final List<XFile> images;
@@ -20,6 +21,7 @@ class DataFormPage extends StatefulWidget {
 class _DataFormPageState extends State<DataFormPage> {
   final TextEditingController _jenisSampahController = TextEditingController();
   final TextEditingController _beratController = TextEditingController();
+  String? _selectedTrashKey;
   String? _selectedMethod;
   double totalWeight = 0;
 
@@ -105,10 +107,22 @@ class _DataFormPageState extends State<DataFormPage> {
             ),
             const SizedBox(height: 16),
 
-            TextField(
-              controller: _jenisSampahController,
+            // Dropdown for jenis sampah (choose from guide)
+            DropdownButtonFormField<String>(
+              value: _selectedTrashKey,
+              items: TrashPoints.getAvailableTypes().map((entry) {
+                return DropdownMenuItem<String>(
+                  value: entry.key,
+                  child: Text(entry.value),
+                );
+              }).toList(),
+              onChanged: (val) {
+                setState(() {
+                  _selectedTrashKey = val;
+                });
+              },
               decoration: const InputDecoration(
-                hintText: 'Enter trash type (e.g., Paper, Plastic)',
+                hintText: 'Pilih jenis sampah',
                 filled: true,
                 fillColor: Colors.white,
                 border: OutlineInputBorder(
@@ -142,9 +156,22 @@ class _DataFormPageState extends State<DataFormPage> {
                   'Total',
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
-                Text(
-                  '$totalWeight Kg', // Total berat dinamis
-                  style: const TextStyle(fontSize: 18),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      '$totalWeight Kg', // Total berat dinamis
+                      style: const TextStyle(fontSize: 18),
+                    ),
+                    const SizedBox(height: 4),
+                    // Show calculated points if type selected
+                    Text(
+                      _selectedTrashKey != null
+                          ? '${TrashPoints.calculatePoints(_selectedTrashKey!, totalWeight)} Points'
+                          : 'Pilih jenis sampah untuk lihat poin',
+                      style: const TextStyle(fontSize: 14, color: Colors.black54),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -181,11 +208,11 @@ class _DataFormPageState extends State<DataFormPage> {
 
             ElevatedButton(
               onPressed: () {
-                // Ambil data dari input dan metode pengantaran
-                String jenisSampah = _jenisSampahController.text.trim();
+                // Ambil data dari selected dropdown dan metode pengantaran
+                String jenisSampah = _selectedTrashKey != null ? TrashPoints.displayNames[_selectedTrashKey!] ?? _selectedTrashKey! : '';
                 String berat = _beratController.text.trim();
 
-                if (jenisSampah.isNotEmpty && berat.isNotEmpty && _selectedMethod != null) {
+                if (_selectedTrashKey != null && berat.isNotEmpty && _selectedMethod != null) {
                   // Navigasi ke halaman yang sesuai berdasarkan metode
                   if (_selectedMethod == 'Direct Delivery') {
                     Navigator.push(

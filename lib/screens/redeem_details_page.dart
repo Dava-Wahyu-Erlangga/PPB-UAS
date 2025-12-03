@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'redeem_success_page.dart';  // Import halaman RedeemSuccessPage
+import 'redeem_success_page.dart';
 import '../services/coins_service.dart';
 import 'package:trash2cash/widgets/bottom_nav_bar.dart';
 import 'home_screen.dart';
@@ -13,11 +13,11 @@ class RedeemDetailsPage extends StatefulWidget {
   final String category; // 'cash', 'shopee', 'electricity'
 
   const RedeemDetailsPage({
-    super.key,
+    Key? key,
     required this.title,
     required this.points,
     required this.category,
-  });
+  }) : super(key: key);
 
   @override
   _RedeemDetailsPageState createState() => _RedeemDetailsPageState();
@@ -44,7 +44,6 @@ class _RedeemDetailsPageState extends State<RedeemDetailsPage> {
     super.dispose();
   }
 
-  // Fungsi untuk mendapatkan icon dan warna berdasarkan kategori
   Map<String, dynamic> _getCategoryInfo() {
     switch (widget.category) {
       case 'cash':
@@ -76,11 +75,10 @@ class _RedeemDetailsPageState extends State<RedeemDetailsPage> {
 
   @override
   Widget build(BuildContext context) {
-    // Parse points dari string (e.g., "150 point" -> 150)
-    int pointsValue = int.tryParse(widget.points.split(' ').first) ?? 0;
-    var categoryInfo = _getCategoryInfo();
-    Color categoryColor = categoryInfo['color'];
-    IconData categoryIcon = categoryInfo['icon'];
+    final int pointsValue = int.tryParse(widget.points.split(' ').first) ?? 0;
+    final categoryInfo = _getCategoryInfo();
+    final Color categoryColor = categoryInfo['color'];
+    final IconData categoryIcon = categoryInfo['icon'];
 
     return Scaffold(
       backgroundColor: const Color(0xFFFFF8E7),
@@ -92,7 +90,7 @@ class _RedeemDetailsPageState extends State<RedeemDetailsPage> {
           onPressed: () => Navigator.pop(context),
         ),
         title: const Text(
-          'Redeem Details',
+          'Redeem Points',
           style: TextStyle(
             color: Colors.black,
             fontWeight: FontWeight.bold,
@@ -101,15 +99,25 @@ class _RedeemDetailsPageState extends State<RedeemDetailsPage> {
         ),
         actions: [
           Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Row(
-              children: [
-                const Icon(Icons.monetization_on_outlined, color: Colors.black),
-                const SizedBox(width: 4),
-                Text('${CoinsService.getTotalCoins()}', style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
-              ],
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFF2CC),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.monetization_on, color: Colors.amber),
+                  const SizedBox(width: 8),
+                  Text(
+                    '${CoinsService.getTotalCoins()}',
+                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                  ),
+                ],
+              ),
             ),
-          )
+          ),
         ],
       ),
       body: SingleChildScrollView(
@@ -117,187 +125,40 @@ class _RedeemDetailsPageState extends State<RedeemDetailsPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Item Card
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [categoryColor, categoryColor.withOpacity(0.7)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: [
-                  BoxShadow(
-                    color: categoryColor.withOpacity(0.3),
-                    blurRadius: 12,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    width: 70,
-                    height: 70,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Icon(categoryIcon, color: categoryColor, size: 40),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          widget.title,
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.3),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            widget.points,
-                            style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 28),
-
-            // Information Section
             const Text(
-              'Information',
+              'HI Johanes',
               style: TextStyle(
-                fontSize: 18,
+                fontSize: 32,
                 fontWeight: FontWeight.bold,
                 color: Colors.black,
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 8),
+            const Text(
+              'Redeem Points',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: Colors.black54,
+              ),
+            ),
+            const SizedBox(height: 24),
 
-            // Conditional Input Fields Based on Category
-            if (widget.category == 'cash') ...[
-              _buildInputField(
-                controller: _ewalletController,
-                label: 'E-Wallet / Bank Account',
-                hint: 'Enter your e-wallet or bank account number',
-                icon: Icons.account_balance,
-              ),
-              const SizedBox(height: 16),
-              _buildInfoBox(
-                'Please make sure your account number is correct. We will transfer the reward to this account.',
-              ),
-            ] else if (widget.category == 'shopee') ...[
-              _buildInputField(
-                controller: _shopeeController,
-                label: 'Shopee Account / Phone Number',
-                hint: 'Enter your Shopee account or phone number',
-                icon: Icons.phone,
-              ),
-              const SizedBox(height: 16),
-              _buildInfoBox(
-                'Enter the phone number linked to your Shopee account to receive the voucher.',
-              ),
-            ] else if (widget.category == 'electricity') ...[
-              _buildInputField(
-                controller: _electricityController,
-                label: 'Electricity Customer Number',
-                hint: 'Enter your PLN customer number',
-                icon: Icons.electric_bolt,
-              ),
-              const SizedBox(height: 16),
-              _buildInfoBox(
-                'Enter your PLN customer number to apply the discount to your account.',
-              ),
-            ],
+            // Inputs based on the category selected
+            _buildInputField(),
 
-            const SizedBox(height: 28),
+            const SizedBox(height: 24),
 
-            // Submit Button
             ElevatedButton(
-              onPressed: () {
-                // Validasi bahwa user memiliki cukup poin
-                int currentCoins = CoinsService.getTotalCoins();
-                
-                // Validasi input
-                bool isValid = false;
-                String errorMessage = '';
-
-                if (widget.category == 'cash' && _ewalletController.text.isEmpty) {
-                  errorMessage = 'Please enter your e-wallet or bank account number';
-                } else if (widget.category == 'shopee' && _shopeeController.text.isEmpty) {
-                  errorMessage = 'Please enter your Shopee account or phone number';
-                } else if (widget.category == 'electricity' && _electricityController.text.isEmpty) {
-                  errorMessage = 'Please enter your electricity customer number';
-                } else {
-                  isValid = true;
-                }
-
-                if (currentCoins < pointsValue) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Your points are not enough to redeem this reward!'),
-                      backgroundColor: Colors.red,
-                    ),
-                  );
-                } else if (!isValid) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(errorMessage),
-                      backgroundColor: Colors.red,
-                    ),
-                  );
-                } else {
-                  // Kurangi poin dari total
-                  CoinsService.subtractCoins(pointsValue);
-                  
-                  // Navigate to the RedeemSuccessPage dan pass data redemption
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => RedeemSuccessPage(
-                        redeemItem: widget.title,
-                        redeemPoints: pointsValue,
-                        eWallet: _ewalletController.text,
-                        shopeeAccount: _shopeeController.text,
-                        electricityNumber: _electricityController.text,
-                      ),
-                    ),
-                  );
-                }
-              },
+              onPressed: _onSubmit,
               style: ElevatedButton.styleFrom(
-                backgroundColor: categoryColor,
+                backgroundColor: const Color(0xFFFFC107),
                 foregroundColor: Colors.white,
                 minimumSize: const Size(double.infinity, 56),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 elevation: 4,
               ),
-              child: const Text(
-                'Redeem Now',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-              ),
+              child: const Text('Submit', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
             ),
           ],
         ),
@@ -328,13 +189,20 @@ class _RedeemDetailsPageState extends State<RedeemDetailsPage> {
     );
   }
 
-  Widget _buildInputField({
-    required TextEditingController controller,
-    required String label,
-    required String hint,
-    required IconData icon,
-  }) {
+  Widget _buildInputField() {
+    if (widget.category == 'cash') {
+      return _createTextField(_ewalletController, 'Put Your E-Wallet', 'Enter your e-wallet number', Icons.account_balance);
+    } else if (widget.category == 'shopee') {
+      return _createTextField(_shopeeController, 'Put Your Shopee Account', 'Enter your Shopee account number', Icons.shopping_bag);
+    } else if (widget.category == 'electricity') {
+      return _createTextField(_electricityController, 'Put Your Electricity Number', 'Enter your electricity number', Icons.electric_bolt);
+    }
+    return Container(); // Default case can be an empty container
+  }
+
+  Widget _createTextField(TextEditingController controller, String label, String hint, IconData icon) {
     return TextField(
+      keyboardType: TextInputType.number,
       controller: controller,
       decoration: InputDecoration(
         labelText: label,
@@ -360,38 +228,73 @@ class _RedeemDetailsPageState extends State<RedeemDetailsPage> {
     );
   }
 
-  Widget _buildInfoBox(String message) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: const Color(0xFFFDD835).withOpacity(0.15),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: const Color(0xFFFDD835),
-          width: 1.5,
+  void _onSubmit() {
+    final int currentCoins = CoinsService.getTotalCoins();
+    final int pointsValue = int.tryParse(widget.points.split(' ').first) ?? 0;
+    bool isValid = false;
+    String errorMessage = '';
+
+    if (widget.category == 'cash') {
+      final val = _ewalletController.text.trim();
+      if (val.isEmpty) {
+        errorMessage = 'Please enter your e-wallet number';
+      } else if (!RegExp(r'^0\d{11,}$').hasMatch(val)) { // adjusted regex
+        errorMessage = 'E-wallet number must start with 0 and be at least 12 digits';
+      } else {
+        isValid = true;
+      }
+    } else if (widget.category == 'shopee') {
+      final val = _shopeeController.text.trim();
+      if (val.isEmpty) {
+        errorMessage = 'Please enter your Shopee account number';
+      } else if (!RegExp(r'^\d{12}$').hasMatch(val)) {
+        errorMessage = 'Shopee account must be exactly 12 digits';
+      } else {
+        isValid = true;
+      }
+    } else if (widget.category == 'electricity') {
+      final val = _electricityController.text.trim();
+      if (val.isEmpty) {
+        errorMessage = 'Please enter your electricity number';
+      } else if (!RegExp(r'^0\d{11}$').hasMatch(val)) {
+        errorMessage = 'Electricity number must start with 0 and be 12 digits.';
+      } else {
+        isValid = true;
+      }
+    }
+
+    if (!isValid) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(errorMessage), backgroundColor: Colors.red),
+      );
+      return;
+    }
+
+    if (currentCoins < pointsValue) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Your points are not enough to redeem this reward!'),
+          backgroundColor: Colors.red,
         ),
-      ),
-      child: Row(
-        children: [
-          const Icon(
-            Icons.info_outline,
-            color: Color(0xFFFDD835),
-            size: 20,
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              message,
-              style: const TextStyle(
-                fontSize: 13,
-                color: Colors.black87,
-                height: 1.4,
-              ),
-            ),
-          ),
-        ],
+      );
+      return;
+    }
+
+    // Proceed with redemption
+    CoinsService.subtractCoins(pointsValue);
+    final methodName = _getCategoryInfo()['title'];
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => RedeemSuccessPage(
+          redeemItem: widget.title,
+          redeemPoints: pointsValue,
+          method: methodName,
+          eWallet: _ewalletController.text,
+          shopeeAccount: _shopeeController.text,
+          electricityNumber: _electricityController.text,
+        ),
       ),
     );
   }
 }
-

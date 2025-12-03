@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/transaction_history_service.dart';
+import '../services/coins_service.dart';
 import '../models/transaction_history.dart';
 import '../widgets/bottom_nav_bar.dart';
 import 'home_screen.dart';
@@ -15,11 +16,13 @@ class TransactionHistoryPage extends StatefulWidget {
 
 class _TransactionHistoryPageState extends State<TransactionHistoryPage> {
   late String _selectedFilter;
+  late String _redeemCategoryFilter;
 
   @override
   void initState() {
     super.initState();
     _selectedFilter = 'all';
+    _redeemCategoryFilter = 'all';
   }
 
   @override
@@ -46,10 +49,145 @@ class _TransactionHistoryPageState extends State<TransactionHistoryPage> {
       ),
       body: Column(
         children: [
-          _buildStatisticsSection(),
-          const SizedBox(height: 16),
-          _buildFilterTabs(),
-          const SizedBox(height: 16),
+          // User Info: Name and Points
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: Row(
+              children: [
+                const Spacer(),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFF2CC),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.monetization_on, color: Colors.amber),
+                      const SizedBox(width: 8),
+                      Text(
+                        '${CoinsService.getTotalCoins()}',
+                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+            // Filters: All / Setor / Redeem
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8),
+              child: Builder(builder: (context) {
+                final all = TransactionHistoryService.getAllTransactions();
+                final countAll = all.length;
+                final countSetor = all.where((t) => t.transactionType == 'setor').length;
+                final countRedeem = all.where((t) => t.transactionType == 'redeem').length;
+
+                return Row(
+                  children: [
+                    ChoiceChip(
+                      label: Text('All ($countAll)'),
+                      selected: _selectedFilter == 'all',
+                      selectedColor: const Color(0xFFFDD835),
+                      backgroundColor: Colors.white,
+                      labelStyle: TextStyle(
+                        color: _selectedFilter == 'all' ? Colors.black : Colors.black54,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      onSelected: (_) => setState(() {
+                        _selectedFilter = 'all';
+                      }),
+                    ),
+                    const SizedBox(width: 8),
+                    ChoiceChip(
+                      label: Text('Setor ($countSetor)'),
+                      selected: _selectedFilter == 'setor',
+                      selectedColor: const Color(0xFFFDD835),
+                      backgroundColor: Colors.white,
+                      labelStyle: TextStyle(
+                        color: _selectedFilter == 'setor' ? Colors.black : Colors.black54,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      onSelected: (_) => setState(() {
+                        _selectedFilter = 'setor';
+                      }),
+                    ),
+                    const SizedBox(width: 8),
+                    ChoiceChip(
+                      label: Text('Redeem ($countRedeem)'),
+                      selected: _selectedFilter == 'redeem',
+                      selectedColor: const Color(0xFFFDD835),
+                      backgroundColor: Colors.white,
+                      labelStyle: TextStyle(
+                        color: _selectedFilter == 'redeem' ? Colors.black : Colors.black54,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      onSelected: (_) => setState(() {
+                        _selectedFilter = 'redeem';
+                        _redeemCategoryFilter = 'all';
+                      }),
+                    ),
+                  ],
+                );
+              }),
+            ),
+            // Secondary filter for Redeem categories
+            if (_selectedFilter == 'redeem')
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8),
+                child: Wrap(
+                  spacing: 8,
+                  children: [
+                    ChoiceChip(
+                      label: const Text('All'),
+                      selected: _redeemCategoryFilter == 'all',
+                      selectedColor: const Color(0xFFFDD835),
+                      backgroundColor: Colors.white,
+                      labelStyle: TextStyle(
+                        color: _redeemCategoryFilter == 'all' ? Colors.black : Colors.black54,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      onSelected: (_) => setState(() => _redeemCategoryFilter = 'all'),
+                    ),
+                    ChoiceChip(
+                      label: const Text('Cash'),
+                      selected: _redeemCategoryFilter == 'cash',
+                      selectedColor: const Color(0xFFFDD835),
+                      backgroundColor: Colors.white,
+                      labelStyle: TextStyle(
+                        color: _redeemCategoryFilter == 'cash' ? Colors.black : Colors.black54,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      onSelected: (_) => setState(() => _redeemCategoryFilter = 'cash'),
+                    ),
+                    ChoiceChip(
+                      label: const Text('Shopee'),
+                      selected: _redeemCategoryFilter == 'shopee',
+                      selectedColor: const Color(0xFFFDD835),
+                      backgroundColor: Colors.white,
+                      labelStyle: TextStyle(
+                        color: _redeemCategoryFilter == 'shopee' ? Colors.black : Colors.black54,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      onSelected: (_) => setState(() => _redeemCategoryFilter = 'shopee'),
+                    ),
+                    ChoiceChip(
+                      label: const Text('Listrik'),
+                      selected: _redeemCategoryFilter == 'electricity',
+                      selectedColor: const Color(0xFFFDD835),
+                      backgroundColor: Colors.white,
+                      labelStyle: TextStyle(
+                        color: _redeemCategoryFilter == 'electricity' ? Colors.black : Colors.black54,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      onSelected: (_) => setState(() => _redeemCategoryFilter = 'electricity'),
+                    ),
+                  ],
+                ),
+              ),
+          const SizedBox(height: 24),
+          // Transaction List
           Expanded(
             child: transactions.isEmpty
                 ? _buildEmptyState()
@@ -88,133 +226,24 @@ class _TransactionHistoryPageState extends State<TransactionHistoryPage> {
     if (_selectedFilter == 'all') {
       return all;
     } else {
-      return all.where((t) => t.transactionType == _selectedFilter).toList();
+      var filtered = all.where((t) => t.transactionType == _selectedFilter).toList();
+      if (_selectedFilter == 'redeem' && _redeemCategoryFilter != 'all') {
+        filtered = filtered.where((t) => (t.category ?? '') == _redeemCategoryFilter).toList();
+      }
+      return filtered;
     }
-  }
-
-  Widget _buildStatisticsSection() {
-    var stats = TransactionHistoryService.getStatistics();
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      child: Row(
-        children: [
-          Expanded(
-            child: _buildStatCard('Total Redeemed', '${stats['totalRedeemed']}', Icons.card_giftcard, const Color(0xFFE74C3C)),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: _buildStatCard('Total Setor', '${stats['totalSetor']}', Icons.delete_sweep, const Color(0xFF3498DB)),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildStatCard(String title, String value, IconData icon, Color color) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [color, color.withOpacity(0.7)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [BoxShadow(color: color.withOpacity(0.3), blurRadius: 8, offset: const Offset(0, 4))],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, color: Colors.white, size: 24),
-          const SizedBox(height: 8),
-          Text(title, style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w500)),
-          const SizedBox(height: 4),
-          Text(value, style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildFilterTabs() {
-    final filters = [
-      ('all', 'All', Icons.list),
-      ('redeem', 'Redeem', Icons.card_giftcard),
-      ('setor', 'Setor', Icons.delete_sweep),
-    ];
-
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Row(
-        children: filters.map((filter) {
-          bool isSelected = _selectedFilter == filter.$1;
-          return Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: FilterChip(
-              selected: isSelected,
-              onSelected: (selected) => setState(() => _selectedFilter = filter.$1),
-              label: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(filter.$3, size: 16, color: isSelected ? Colors.white : Colors.black54),
-                  const SizedBox(width: 6),
-                  Text(filter.$2),
-                ],
-              ),
-              backgroundColor: Colors.white,
-              selectedColor: const Color(0xFFFDD835),
-              labelStyle: TextStyle(
-                color: isSelected ? Colors.black : Colors.black54,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          );
-        }).toList(),
-      ),
-    );
   }
 
   Widget _buildTransactionCard(TransactionHistory transaction) {
-    Color getTransactionColor() {
-      switch (transaction.transactionType) {
-        case 'redeem':
-          return const Color(0xFFE74C3C);
-        case 'setor':
-          return const Color(0xFF3498DB);
-        default:
-          return const Color(0xFF95A5A6);
-      }
-    }
-
-    IconData getTransactionIcon() {
-      switch (transaction.transactionType) {
-        case 'redeem':
-          return Icons.card_giftcard;
-        case 'setor':
-          return Icons.delete_sweep;
-        default:
-          return Icons.receipt;
-      }
-    }
-
-    String getTransactionLabel() {
-      switch (transaction.transactionType) {
-        case 'redeem':
-          return 'Redeem';
-        case 'setor':
-          return 'Setor Sampah';
-        default:
-          return 'Transaction';
-      }
-    }
-
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.08), blurRadius: 8, offset: const Offset(0, 2))],
+        boxShadow: [
+          BoxShadow(color: Colors.black.withOpacity(0.08), blurRadius: 8, offset: const Offset(0, 2)),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -225,10 +254,10 @@ class _TransactionHistoryPageState extends State<TransactionHistoryPage> {
                 width: 50,
                 height: 50,
                 decoration: BoxDecoration(
-                  color: getTransactionColor().withOpacity(0.15),
+                  color: Colors.blue.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: Icon(getTransactionIcon(), color: getTransactionColor(), size: 28),
+                child: const Icon(Icons.history, color: Colors.blue, size: 28),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -236,142 +265,82 @@ class _TransactionHistoryPageState extends State<TransactionHistoryPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      getTransactionLabel(),
-                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.black87),
-                    ),
-                    Text(
                       transaction.formattedDate,
-                      style: const TextStyle(fontSize: 12, color: Colors.black54),
+                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.black),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      _transactionTypeLabel(transaction.transactionType),
+                      style: const TextStyle(fontSize: 14, color: Colors.black54),
                     ),
                   ],
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(
-                  color: getTransactionColor().withOpacity(0.15),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  transaction.transactionType == 'redeem' ? '-${transaction.coinsSpent}' : '+${transaction.rewardReceived}',
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: getTransactionColor()),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
-          Divider(height: 1, color: Colors.black.withOpacity(0.1)),
-          const SizedBox(height: 12),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Item', style: TextStyle(fontSize: 12, color: Colors.black54, fontWeight: FontWeight.w500)),
-                  const SizedBox(height: 4),
-                  Text(transaction.itemName, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.black87)),
-                ],
-              ),
-              if (transaction.category != null)
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFDD835).withOpacity(0.2),
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: Text(
-                    transaction.category!.toUpperCase(),
-                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFFFDD835)),
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          if (transaction.transactionType == 'redeem')
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Coins Used', style: TextStyle(fontSize: 12, color: Colors.black54)),
-                    const SizedBox(height: 4),
-                    Row(
-                      children: [
-                        const Icon(Icons.monetization_on_outlined, size: 16, color: Colors.black87),
-                        const SizedBox(width: 4),
-                        Text('${transaction.coinsSpent}',
-                            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.black87)),
-                      ],
-                    ),
-                  ],
-                ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text('Reward', style: TextStyle(fontSize: 12, color: Colors.black54)),
-                    const SizedBox(height: 4),
-                    Text(transaction.itemName,
-                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.black87)),
-                  ],
-                ),
-              ],
-            )
-          else
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Reward Earned', style: TextStyle(fontSize: 12, color: Colors.black54)),
-                    const SizedBox(height: 4),
-                    Row(
-                      children: [
-                        const Icon(Icons.monetization_on_outlined, size: 16, color: Colors.black87),
-                        const SizedBox(width: 4),
-                        Text('+${transaction.rewardReceived}',
-                            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.black87)),
-                      ],
-                    ),
-                  ],
-                ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text('Full Date & Time', style: TextStyle(fontSize: 12, color: Colors.black54)),
-                    const SizedBox(height: 4),
-                    Text(transaction.fullDateTime,
-                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.black87)),
-                  ],
-                ),
-              ],
-            ),
-          if (transaction.details != null && transaction.details!.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(color: Colors.black.withOpacity(0.02), borderRadius: BorderRadius.circular(8)),
-              child: Row(
-                children: [
-                  const Icon(Icons.info_outline, size: 16, color: Colors.black54),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      'Details: ${transaction.details}',
-                      style: const TextStyle(fontSize: 12, color: Colors.black54),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
-              ),
-            ),
+          const SizedBox(height: 16),
+          // Item details
+          if (transaction.itemName.isNotEmpty) ...[
+            Text(transaction.itemName, style: const TextStyle(fontSize: 14, color: Colors.black87)),
+            const SizedBox(height: 8),
           ],
+          if (transaction.category != null && transaction.category!.isNotEmpty) ...[
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFDD835).withOpacity(0.15),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Text(transaction.category!.toUpperCase(), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFFFDD835))),
+              ),
+            ),
+            const SizedBox(height: 8),
+          ],
+          if (transaction.details != null && transaction.details!.isNotEmpty) ...[
+            Text(transaction.details!, style: const TextStyle(fontSize: 13, color: Colors.black54)),
+            const SizedBox(height: 8),
+          ],
+          Divider(height: 1, color: Colors.black.withOpacity(0.1)),
+          const SizedBox(height: 8),
+          // Total Points
+          Row(
+            children: [
+              const Text('Total Points', style: TextStyle(fontSize: 14, color: Colors.black54)),
+              const Spacer(),
+              Text(
+                transaction.totalPointsLabel,
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.black),
+              ),
+            ],
+          ),
         ],
       ),
     );
+  }
+
+  Widget _buildItemDetail(String title, String value, IconData icon) {
+    return Row(
+      children: [
+        Icon(icon, color: Colors.black54, size: 20),
+        const SizedBox(width: 8),
+        Text(title, style: const TextStyle(fontSize: 14, color: Colors.black54)),
+        const Spacer(),
+        Text(value, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.black)),
+      ],
+    );
+  }
+
+  String _transactionTypeLabel(String type) {
+    switch (type) {
+      case 'redeem':
+        return 'Redeem';
+      case 'setor':
+        return 'Setor Sampah';
+      default:
+        return 'Transaction';
+    }
   }
 
   Widget _buildEmptyState() {
